@@ -10,3 +10,4 @@
 *.json text eol=lf
 *.cmake text eol=lf
 *.patch text eol=lf -whitespace
+resources/gamecontrollerdb.txt text eol=lf

@@ -43,6 +43,14 @@ ReXGlue v0.12.0 pins Vulkan-Headers at
 and licences are preserved in the corresponding-source archive and packaged
 license tree.
 
+`resources/gamecontrollerdb.txt` is the community SDL_GameControllerDB at
+commit `e0e7f132d331019eea12ca1a9c4172f15de2fc22`
+(https://github.com/mdqinc/SDL_GameControllerDB), SHA-256
+`0ed3f6b0d4eee170fb63e6ad6901bc6587418fbd5ba99a691284a7daeec7effb`. It is
+copied beside `n3.exe`, where ReXGlue's `hid.sdl.mappings_file` default reads
+it, and supplies SDL gamepad mappings for controllers SDL does not know. It is
+distributed under the zlib license in `LICENSES/SDL_GameControllerDB.txt`.
+
 Bootstrap downloads official LLVM, CMake, Ninja, and Microsoft development tools.
 Their respective licences apply. The pinned portable Microsoft-tool downloader
 is by mmozeiko: https://gist.github.com/mmozeiko/7f3162ec2988e81e56d5c4e22cde9977.

@@ -242,6 +242,12 @@ else()
 endif()
 
 rexglue_setup_target(n3)
+# ReXGlue's hid.sdl.mappings_file defaults to gamecontrollerdb.txt beside the executable.
+add_custom_command(TARGET n3 POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/resources/gamecontrollerdb.txt"
+        "$<TARGET_FILE_DIR:n3>/gamecontrollerdb.txt"
+    VERBATIM)
 # Generated mid-assembly hooks reference this implementation. Keep it on the
 # recompiled object target so equivalence tests link it too. A clean configure
 # before codegen has no such target yet, so leave the implementation on the host.
@@ -421,6 +427,11 @@ if(BUILD_TESTING)
     target_link_libraries(n3_profile_config_test PRIVATE rex::sdk)
     n3_configure_sdk_test(n3_profile_config_test)
     add_test(NAME profile_config COMMAND n3_profile_config_test)
+    add_executable(n3_display_size_test tests/display_size_test.cpp)
+    target_include_directories(n3_display_size_test PRIVATE src)
+    target_link_libraries(n3_display_size_test PRIVATE rex::sdk)
+    n3_configure_sdk_test(n3_display_size_test)
+    add_test(NAME display_size COMMAND n3_display_size_test)
     add_executable(n3_graphics_policy_test tests/graphics_policy_test.cpp)
     target_include_directories(n3_graphics_policy_test PRIVATE src)
     add_test(NAME graphics_policy COMMAND n3_graphics_policy_test)

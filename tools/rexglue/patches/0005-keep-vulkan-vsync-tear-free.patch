@@ -1,0 +1,56 @@
+diff --git a/src/gpu/xenos/host/present_policy.h b/src/gpu/xenos/host/present_policy.h
+index 5829989..85a1cae 100644
+--- a/src/gpu/xenos/host/present_policy.h
++++ b/src/gpu/xenos/host/present_policy.h
+@@ -63,8 +63,9 @@ struct VulkanPresentModeSupport {
+ };
+ 
+ /**
+- * @return For vsync, the first allowed of mailbox and immediate, otherwise FIFO. Without vsync,
+- * the first allowed of immediate, mailbox and relaxed FIFO, and FIFO when none is allowed.
++ * @return For vsync, mailbox when allowed, otherwise FIFO; immediate presentation would tear.
++ * Without vsync, the first allowed of immediate, mailbox and relaxed FIFO, and FIFO when none is
++ * allowed.
+  */
+ constexpr VulkanPresentMode ChooseVulkanPresentMode(bool vsync,
+                                                     const VulkanPresentModeSupport& support) {
+@@ -72,9 +73,6 @@ constexpr VulkanPresentMode ChooseVulkanPresentMode(bool vsync,
+     if (support.mailbox) {
+       return VulkanPresentMode::kMailbox;
+     }
+-    if (support.immediate) {
+-      return VulkanPresentMode::kImmediate;
+-    }
+     return VulkanPresentMode::kFifo;
+   }
+   if (support.immediate) {
+diff --git a/src/gpu/xenos/host/vulkan/vulkan_settings.h b/src/gpu/xenos/host/vulkan/vulkan_settings.h
+index d4ef9a5..e607748 100644
+--- a/src/gpu/xenos/host/vulkan/vulkan_settings.h
++++ b/src/gpu/xenos/host/vulkan/vulkan_settings.h
+@@ -69,8 +69,7 @@ class VulkanSettings : public SettingOwner {
+   REX_SETTING(bool, log_debug_messages, true, "Log Vulkan debug messages");
+   REX_SETTING(bool, render_pass_clear, true, "Clear render pass during presentation");
+   REX_SETTING(bool, allow_present_mode_immediate, true,
+-              "Allow immediate present mode (may tear). Also used with gpu.vsync when mailbox is "
+-              "unavailable. Disable it and mailbox to get blocking FIFO presentation");
++              "Allow immediate present mode without gpu.vsync (may tear)");
+   REX_SETTING(bool, allow_present_mode_mailbox, true,
+               "Allow mailbox present mode (triple buffering)");
+   REX_SETTING(bool, allow_present_mode_fifo_relaxed, true, "Allow FIFO relaxed present mode");
+diff --git a/tests/unit/gpu/present_policy_test.cpp b/tests/unit/gpu/present_policy_test.cpp
+index 63ea88a..8f162ec 100644
+--- a/tests/unit/gpu/present_policy_test.cpp
++++ b/tests/unit/gpu/present_policy_test.cpp
+@@ -118,9 +118,9 @@ REX_TEST_CASE("No vsync presents with sync interval 0 and tears when the swap ch
+   CHECK_FALSE(plain.allow_tearing);
+ }
+ 
+-REX_TEST_CASE("Vsync picks mailbox, then immediate, then FIFO", "[gpu][present]") {
++REX_TEST_CASE("Vsync picks mailbox, then FIFO, and never tears", "[gpu][present]") {
+   CHECK(ChooseVulkanPresentMode(true, {true, true, true}) == VulkanPresentMode::kMailbox);
+-  CHECK(ChooseVulkanPresentMode(true, {true, false, true}) == VulkanPresentMode::kImmediate);
++  CHECK(ChooseVulkanPresentMode(true, {true, false, true}) == VulkanPresentMode::kFifo);
+   CHECK(ChooseVulkanPresentMode(true, {false, false, true}) == VulkanPresentMode::kFifo);
+   CHECK(ChooseVulkanPresentMode(true, {false, false, false}) == VulkanPresentMode::kFifo);
+ }
