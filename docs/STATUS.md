@@ -1,9 +1,10 @@
 # Development status
 
-Updated 19 November 2026. The opening mission, following cutscene, and writing a
+Updated 30 November 2026. The opening mission, following cutscene, and writing a
 save were exercised on the earlier runtime. Loading saved progress also
-succeeded on that tested opening route. The stable ReXGlue 0.11 migration has
-bounded renderer validation but has not yet repeated that complete gameplay
+succeeded on that tested opening route. The stable ReXGlue 0.11 migration and
+the subsequent 0.12.0 update have bounded build, regression, and short
+attract-sequence validation but have not yet repeated that complete gameplay
 route. Full-game coverage remains unvalidated.
 
 ## Current compatibility summary
@@ -123,6 +124,89 @@ their pinned revision manifest accompany the release. One full interactive ISO
 import completed with responsive progress and a verified output; importer and
 path logic also have native automated coverage. Other storage failures and
 cancellation timings remain bounded rather than exhaustively validated.
+
+## Stable ReXGlue 0.12.0
+
+Recorded 30 November 2026.
+
+The project is pinned to stable ReXGlue `v0.12.0`, commit
+`80d48f47ea2e68a5edcc8aec8ba758d8de07fefe`, with official Windows SDK archive
+SHA-256 `5883139e3309ae0591e180cd3c1a1b54496ead24322994669afda795da02a87d`.
+`tools\check-sdk.py` confirmed it as the latest published Windows release.
+
+Upstream 0.12.0 now carries three changes N3 previously patched: the raw
+physical GPU view stays writable across alias protection (`5b8e119e`, with its
+own unit tests); numeric settings-overlay edits apply when editing ends
+(`5ac3d9f1`); and Vulkan-Headers and Vulkan Memory Allocator are pinned as SDK
+submodules at the same commits N3 used (`de7bcc04`). Those patches, and the
+lock's separate `sdk_source_dependencies` pin, were removed. Four patches
+remain: Vulkan presentation synchronization, accepted-value lists on non-string
+settings (used by the frame-rate and resolution settings), capped-present frame
+repetition, and the FSR1 restoration. A fifth, added after the runtime checks
+below, keeps Vulkan VSync tear-free. The FSR1 patch and `n3_settings.h` now use
+0.12's renamed setting modes (`kRequiresRestart`, `SettingMode::kNormal`). The
+SDK, bootstrap, build, and codegen version checks read only the first line of
+`rexglue --version`, which now also prints the CLI's GPL-2.0-or-later notice.
+
+Strict codegen accepted the unchanged manifest hints with no warnings. A
+function-by-function comparison of the regenerated translation against the
+0.11 output found the same 13,853 functions and one behavioral change: upstream's
+`dcbz` fix (`d8dbcd56`) makes `sub_82461748` clear the full 128-byte Xenon cache
+line instead of 32 bytes. The other differences only move an `extern`
+declaration.
+
+Validation: the RelWithDebInfo build passed all 54 native suites, including the
+callback FP policy and frame-rate policy tests. SDK-lock and packaging tests
+(17), launcher planning (136 checks), and setup planning (37 checks) passed. The
+45-second headless smoke test passed. Its fatal-log scan had been silently
+skipped because the runtime writes `<name>_NNN.log`; `tools\smoke.ps1` now finds
+that file and fails if none is written. Windowed 50-second runs with no input
+under D3D12 with FSR1 requested, and under Vulkan, reached the attract sequence
+and held the 30 FPS game clock (mean 33.3-33.4 ms per 2-second window, p99
+at most 42.5 ms outside one interval). Both showed one roughly 1-second interval at the same
+scene transition. Vulkan logged one skipped presentation for an asynchronous
+placeholder draw.
+
+That interval is title behavior, not a regression. A 0.11 build of `main`
+showed the same 974 ms interval at the same point in two runs. Trace logging and
+a capture burst show the publisher logo fading to white, the developer logo
+texture loading instantly, and then about one second of an unchanging black
+screen. The title thread makes no kernel calls in that second, so it is a timed
+hold rather than a missed signal, before the developer logo fades in.
+
+Follow-up runtime checks on 0.12.0 (no input, attract sequence only):
+
+- FSR1 at a 1920x1080 window: frame bursts from bilinear and FSR1 runs were
+  paired by low-resolution similarity (best mean difference 0.26 levels). The
+  FSR1 frames had about four times the Laplacian variance of the matching
+  bilinear frames, with no visible ringing.
+- D3D12 at 40 FPS, uncapped, and with VSync off kept the 30 FPS game clock
+  without errors. Host present rates were not measured; the frame-pacing trace
+  covers title presents only.
+- `n3.display_resolution` had been ignored at startup whenever the profile held
+  a saved window size: `Setting::Set` writes at the title layer before launch,
+  below the config file, and the refusal was discarded. Startup now writes at
+  the display setting's own layer and logs any refusal; `display_size_test`
+  covers the precedence. This predates 0.12.
+- Upstream 0.12 makes Vulkan VSync use mailbox, then immediate. The AMD Radeon
+  integrated GPU here offers no mailbox mode, so VSync on presented immediately
+  and could tear. Patch `0005` uses FIFO instead; the same GPU now reports FIFO
+  with VSync on and immediate with it off. The NVIDIA GPU keeps mailbox and
+  immediate.
+- The SDL GameControllerDB at commit `e0e7f132` now ships beside `n3.exe` and
+  loads 579 mappings. The remaining SDL warning is for a Razer Tartarus Chroma
+  keypad, whose joystick interface is correctly left unmapped.
+
+- A top-level `N3 Settings.cmd` opens the native settings launcher through
+  `tools\launch.ps1 -Settings` and forwards extra arguments. A dry run resolved
+  the RelWithDebInfo `n3_launcher.exe` and the private game, user, and cache
+  paths. The user then reported that the game, launched from those settings
+  with FSR1 and a higher internal render resolution, ran normally. That is a
+  user report, not a measured image-quality or performance check.
+
+Not yet validated on 0.12.0: host present rates, settings-overlay interaction,
+live Graphics-menu resolution changes, gameplay, cutscenes beyond the attract
+sequence, and save/load.
 
 ## One-click source setup
 

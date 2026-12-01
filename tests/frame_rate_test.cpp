@@ -307,7 +307,7 @@ int main() {
     }
     Require(registered && presentation_registered && trace_registered && boundary_registered, "Indirect calls do not resolve to the frame-rate hooks");
     const auto& setting = N3_SETTINGS().frame_rate;
-    Require(setting.GetConstraints().life == rex::SettingLife::kLive &&
+    Require(setting.GetConstraints().mode == rex::SettingMode::kNormal &&
                !setting.GetConstraints().debug_only &&
                setting.GetDefaultText() == "60",
             "FPS mode is not available as a live player setting");

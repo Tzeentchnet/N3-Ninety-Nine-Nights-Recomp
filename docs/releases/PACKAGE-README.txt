@@ -116,8 +116,8 @@ which is not included.
 
 THIRD-PARTY SOFTWARE
 ReXGlue and its dependencies are credited in THIRD_PARTY.md and licenses/.
-The source-built modular ReXGlue 0.11 runtime includes the tracked D3D12
-physical-memory and Vulkan presentation corrections plus spatial AMD FSR1.
+The source-built modular ReXGlue 0.12 runtime includes the tracked Vulkan
+presentation and frame-pacing corrections plus spatial AMD FSR1.
 Matching source, patches, notices, and build scripts are supplied in the
 optional corresponding-source archive. FFmpeg and libmspack include LGPL
 components. Microsoft C/C++ runtime DLLs are included under Microsoft's

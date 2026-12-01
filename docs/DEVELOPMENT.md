@@ -32,14 +32,14 @@ from-source build cannot defer game extraction until after compilation.
 `tools\build.ps1` uses the pinned binary SDK for code generation, then builds
 the modular runtime and D3D12, Vulkan, and null Xenos drivers from the exact
 stable source under `.tools\rexglue-source`. Bootstrap verifies ReXGlue
-`v0.11.0` commit `a3e1d82678ca20d68d4837a8e9ee4652ff073745`, prepares every
-submodule, pins Vulkan-Headers and Vulkan Memory Allocator, and applies the
-small patches under `tools\rexglue\patches`.
+`v0.12.0` commit `80d48f47ea2e68a5edcc8aec8ba758d8de07fefe`, prepares every
+submodule (upstream pins Vulkan-Headers and Vulkan Memory Allocator as
+submodules), and applies the small patches under `tools\rexglue\patches`.
 
-ReXGlue 0.11 removed the earlier presentation-effect API. Patch `0005` restores
+ReXGlue 0.11 removed the earlier presentation-effect API. Patch `0004` restores
 the vendor-neutral spatial FSR1 EASU+RCAS path from the last upstream parent
-before that removal, adapted to the v0.11 D3D12 and Vulkan presenters. The base
-remains pinned to stable v0.11.0 rather than downgrading the runtime. Generated
+before that removal, adapted to the current D3D12 and Vulkan presenters. The
+base remains pinned to a stable release rather than downgrading the runtime. Generated
 shader headers and AMD's MIT notice are tracked so the prepared source does not
 depend on an older checkout.
 

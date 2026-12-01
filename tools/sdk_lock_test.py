@@ -24,7 +24,7 @@ class SdkLockTests(unittest.TestCase):
     def test_repository_lock_is_self_consistent(self):
         self.assertEqual(
             self.lock.source_archive_name,
-            "ReXGlue-a3e1d82-corresponding-source.zip",
+            "ReXGlue-80d48f4-corresponding-source.zip",
         )
         self.assertEqual(
             self.lock.source_url,
@@ -32,18 +32,9 @@ class SdkLockTests(unittest.TestCase):
         )
         self.assertIn(self.lock.release_tag, self.lock.url)
         self.assertTrue(self.lock.url.endswith("/" + self.lock.asset_name))
-        dependencies = {
-            dependency.name: dependency
-            for dependency in sdk_lock.load_sdk_source_dependencies()
-        }
-        self.assertEqual(
-            dependencies["vulkan_headers"].commit,
-            "9fbc2a782ee3f8a4db64e7d991e23da75e893f44",
-        )
-        self.assertEqual(
-            dependencies["vulkan_memory_allocator"].commit,
-            "0f1a757da579831283413295cc7f3b47eb521c77",
-        )
+        # Since 0.12.0 the SDK pins Vulkan-Headers and VMA as its own
+        # submodules, so the lock no longer carries a second pin for them.
+        self.assertNotIn("sdk_source_dependencies", self.document)
         setup_tools = {
             tool.name: tool for tool in sdk_lock.load_setup_tool_locks()
         }
@@ -67,18 +58,6 @@ class SdkLockTests(unittest.TestCase):
         document["sdk"]["url"] = "https://example.com/" + self.lock.asset_name
         with self.assertRaisesRegex(ValueError, "GitHub release asset"):
             sdk_lock.load_sdk_lock(self.write_lock(document))
-
-    def test_rejects_source_dependency_outside_thirdparty(self):
-        document = copy.deepcopy(self.document)
-        document["sdk_source_dependencies"]["vulkan_headers"]["path"] = "../headers"
-        with self.assertRaisesRegex(ValueError, "below thirdparty"):
-            sdk_lock.load_sdk_source_dependencies(self.write_lock(document))
-
-    def test_rejects_unpinned_source_dependency(self):
-        document = copy.deepcopy(self.document)
-        document["sdk_source_dependencies"]["vulkan_headers"]["commit"] = "main"
-        with self.assertRaisesRegex(ValueError, "full lowercase Git commit"):
-            sdk_lock.load_sdk_source_dependencies(self.write_lock(document))
 
     def test_rejects_incomplete_setup_tools(self):
         document = copy.deepcopy(self.document)
@@ -157,7 +136,7 @@ class SdkLockTests(unittest.TestCase):
         }
         newer = copy.deepcopy(exact)
         newer["published_at"] = "2026-11-15T00:00:00Z"
-        newer["tag_name"] = "v0.12.0"
+        newer["tag_name"] = "v0.13.0"
         with self.assertRaisesRegex(ValueError, "release_tag"):
             sdk_lock.verify_latest_release(self.lock, [exact, newer])
 

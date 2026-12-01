@@ -28,10 +28,10 @@ class N3Settings final : public rex::SettingOwner {
               rex::kDebugOnly);
   REX_SETTING(std::string, text_language, "english", "Text language",
               rex::Allowed("english", "french", "german", "italian", "spanish"),
-              rex::kRestart);
+              rex::kRequiresRestart);
   REX_SETTING(std::filesystem::path, voice_directory, "",
               "Alternate SoundRes directory from a user-owned compatible edition",
-              rex::kRestart);
+              rex::kRequiresRestart);
 };
 
 inline N3Settings& GetN3Settings() {

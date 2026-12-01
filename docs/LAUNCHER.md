@@ -13,7 +13,8 @@ For a fresh source checkout, run the one-click `setup.cmd` wizard documented in
 [Installation and first-run setup](../INSTALL.md). The desktop shortcut created
 by that wizard calls `tools\launch.ps1 -Settings`, which opens the native
 settings launcher with the same private development paths used by direct
-development launches.
+development launches. `N3 Settings.cmd` in the repository root does the same
+from Explorer and forwards extra arguments such as `-Profile <name>`.
 
 The launcher is not included in release packages. Running a packaged `n3.exe`
 directly uses the application's normal `%LOCALAPPDATA%\N3Recompiled` profile and

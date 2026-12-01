@@ -7,8 +7,11 @@ $root = Split-Path $PSScriptRoot -Parent
 $sdk = Join-Path $root '.tools/rexglue-sdk/win-amd64/bin/rexglue.exe'
 if (!(Test-Path $sdk)) { throw 'Run tools/bootstrap.ps1 first.' }
 $lock = Get-Content (Join-Path $PSScriptRoot 'toolchain.lock.json') -Raw | ConvertFrom-Json
-$sdkVersion = (& $sdk --version 2>&1 | Out-String).Trim()
-if ($LASTEXITCODE -ne 0 -or $sdkVersion -ne $lock.sdk.version) {
+# Since 0.12.0 the tool prints a license line after the version.
+$sdkVersionOutput = @(& $sdk --version 2>&1)
+$sdkVersionExit = $LASTEXITCODE
+$sdkVersion = if ($sdkVersionOutput.Count) { "$($sdkVersionOutput[0])".Trim() } else { '' }
+if ($sdkVersionExit -ne 0 -or $sdkVersion -ne $lock.sdk.version) {
     throw "Installed ReXGlue SDK is '$sdkVersion'; expected '$($lock.sdk.version)'. Run tools/bootstrap.ps1."
 }
 $expected = Get-Content (Join-Path $root 'docs/game-build.json') -Raw | ConvertFrom-Json

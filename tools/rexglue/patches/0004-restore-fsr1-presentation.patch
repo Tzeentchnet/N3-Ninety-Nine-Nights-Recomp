@@ -1,5 +1,5 @@
 diff --git a/src/gpu/xenos/host/d3d12/d3d12_presenter.cpp b/src/gpu/xenos/host/d3d12/d3d12_presenter.cpp
-index 5d8983c..e22ecd8 100644
+index 5d8983cd..e22ecd8a 100644
 --- a/src/gpu/xenos/host/d3d12/d3d12_presenter.cpp
 +++ b/src/gpu/xenos/host/d3d12/d3d12_presenter.cpp
 @@ -31,6 +31,9 @@ namespace rex::gpu::d3d12 {
@@ -515,7 +515,7 @@ index 5d8983c..e22ecd8 100644
    }
  
 diff --git a/src/gpu/xenos/host/d3d12/d3d12_presenter.h b/src/gpu/xenos/host/d3d12/d3d12_presenter.h
-index f695379..6207c61 100644
+index f6953799..6207c615 100644
 --- a/src/gpu/xenos/host/d3d12/d3d12_presenter.h
 +++ b/src/gpu/xenos/host/d3d12/d3d12_presenter.h
 @@ -54,6 +54,7 @@ class D3D12Presenter final : public Presenter {
@@ -591,7 +591,7 @@ index f695379..6207c61 100644
    /**
     * Pairs of the refresher fence value of the last refresh and the nullable guest output texture.
 diff --git a/src/gpu/xenos/host/presenter.cpp b/src/gpu/xenos/host/presenter.cpp
-index 939c8fd..549d4f3 100644
+index 7d3addde..1fbd43fd 100644
 --- a/src/gpu/xenos/host/presenter.cpp
 +++ b/src/gpu/xenos/host/presenter.cpp
 @@ -33,6 +33,11 @@ using GuestOutputPaintConfig = rex::gpu::Presenter::GuestOutputPaintConfig;
@@ -606,7 +606,7 @@ index 939c8fd..549d4f3 100644
    config.SetDither(settings.present_dither.Get());
    return config;
  }
-@@ -520,18 +525,68 @@ Presenter::GuestOutputPaintFlow Presenter::GetGuestOutputPaintFlow(
+@@ -456,18 +461,68 @@ Presenter::GuestOutputPaintFlow Presenter::GetGuestOutputPaintFlow(
      return flow;
    }
  
@@ -683,7 +683,7 @@ index 939c8fd..549d4f3 100644
      u32 letterbox_mid_top = static_cast<u32>(std::max(flow.output_y, static_cast<i32>(0)));
      if (letterbox_mid_top) {
 diff --git a/src/gpu/xenos/host/presenter.h b/src/gpu/xenos/host/presenter.h
-index b747426..17c9c78 100644
+index b7474260..17c9c78f 100644
 --- a/src/gpu/xenos/host/presenter.h
 +++ b/src/gpu/xenos/host/presenter.h
 @@ -102,11 +102,34 @@ class REX_GPU_XENOS_API Presenter : public gpu::IPresenter {
@@ -852,7 +852,7 @@ index b747426..17c9c78 100644
        : host_gpu_loss_callback_(std::move(host_gpu_loss_callback)), driver_(driver) {}
 diff --git a/src/gpu/xenos/host/shaders/bytecode/d3d12_5_1/guest_output_ffx_fsr_easu_ps.h b/src/gpu/xenos/host/shaders/bytecode/d3d12_5_1/guest_output_ffx_fsr_easu_ps.h
 new file mode 100644
-index 0000000..62dd7ad
+index 00000000..62dd7ad5
 --- /dev/null
 +++ b/src/gpu/xenos/host/shaders/bytecode/d3d12_5_1/guest_output_ffx_fsr_easu_ps.h
 @@ -0,0 +1,902 @@
@@ -1760,7 +1760,7 @@ index 0000000..62dd7ad
 +    0,   0,   0,   0,   0,   0,   0};
 diff --git a/src/gpu/xenos/host/shaders/bytecode/d3d12_5_1/guest_output_ffx_fsr_rcas_dither_ps.h b/src/gpu/xenos/host/shaders/bytecode/d3d12_5_1/guest_output_ffx_fsr_rcas_dither_ps.h
 new file mode 100644
-index 0000000..389d22c
+index 00000000..389d22c4
 --- /dev/null
 +++ b/src/gpu/xenos/host/shaders/bytecode/d3d12_5_1/guest_output_ffx_fsr_rcas_dither_ps.h
 @@ -0,0 +1,704 @@
@@ -2470,7 +2470,7 @@ index 0000000..389d22c
 +    0,   0,   0};
 diff --git a/src/gpu/xenos/host/shaders/bytecode/d3d12_5_1/guest_output_ffx_fsr_rcas_ps.h b/src/gpu/xenos/host/shaders/bytecode/d3d12_5_1/guest_output_ffx_fsr_rcas_ps.h
 new file mode 100644
-index 0000000..b5e649a
+index 00000000..b5e649a9
 --- /dev/null
 +++ b/src/gpu/xenos/host/shaders/bytecode/d3d12_5_1/guest_output_ffx_fsr_rcas_ps.h
 @@ -0,0 +1,224 @@
@@ -2700,7 +2700,7 @@ index 0000000..b5e649a
 +    0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0};
 diff --git a/src/gpu/xenos/host/shaders/vulkan_spirv/guest_output_ffx_fsr_easu_ps.h b/src/gpu/xenos/host/shaders/vulkan_spirv/guest_output_ffx_fsr_easu_ps.h
 new file mode 100644
-index 0000000..354c5f3
+index 00000000..354c5f34
 --- /dev/null
 +++ b/src/gpu/xenos/host/shaders/vulkan_spirv/guest_output_ffx_fsr_easu_ps.h
 @@ -0,0 +1,1309 @@
@@ -4015,7 +4015,7 @@ index 0000000..354c5f3
 +};
 diff --git a/src/gpu/xenos/host/shaders/vulkan_spirv/guest_output_ffx_fsr_rcas_dither_ps.h b/src/gpu/xenos/host/shaders/vulkan_spirv/guest_output_ffx_fsr_rcas_dither_ps.h
 new file mode 100644
-index 0000000..6875d31
+index 00000000..6875d310
 --- /dev/null
 +++ b/src/gpu/xenos/host/shaders/vulkan_spirv/guest_output_ffx_fsr_rcas_dither_ps.h
 @@ -0,0 +1,768 @@
@@ -4789,7 +4789,7 @@ index 0000000..6875d31
 +};
 diff --git a/src/gpu/xenos/host/shaders/vulkan_spirv/guest_output_ffx_fsr_rcas_ps.h b/src/gpu/xenos/host/shaders/vulkan_spirv/guest_output_ffx_fsr_rcas_ps.h
 new file mode 100644
-index 0000000..21fe780
+index 00000000..21fe7802
 --- /dev/null
 +++ b/src/gpu/xenos/host/shaders/vulkan_spirv/guest_output_ffx_fsr_rcas_ps.h
 @@ -0,0 +1,302 @@
@@ -5096,7 +5096,7 @@ index 0000000..21fe780
 +    0x000100FD, 0x00010038,
 +};
 diff --git a/src/gpu/xenos/host/vulkan/vulkan_presenter.cpp b/src/gpu/xenos/host/vulkan/vulkan_presenter.cpp
-index e5b00b0..c470320 100644
+index e5b00b00..c4703208 100644
 --- a/src/gpu/xenos/host/vulkan/vulkan_presenter.cpp
 +++ b/src/gpu/xenos/host/vulkan/vulkan_presenter.cpp
 @@ -43,6 +43,9 @@ namespace vulkan {
@@ -5658,7 +5658,7 @@ index e5b00b0..c470320 100644
    guest_output_paint_descriptor_pool_sizes[0].type = VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE;
    guest_output_paint_descriptor_pool_sizes[0].descriptorCount =
 diff --git a/src/gpu/xenos/host/vulkan/vulkan_presenter.h b/src/gpu/xenos/host/vulkan/vulkan_presenter.h
-index 02774de..341b504 100644
+index 02774dec..341b5046 100644
 --- a/src/gpu/xenos/host/vulkan/vulkan_presenter.h
 +++ b/src/gpu/xenos/host/vulkan/vulkan_presenter.h
 @@ -245,6 +245,8 @@ class VulkanPresenter final : public Presenter {
@@ -5726,17 +5726,17 @@ index 02774de..341b504 100644
    /** Increases whenever a new guest output image is initialized, as a reused handle may differ. */
    u64 guest_output_image_next_version_ = 0;
 diff --git a/src/gpu/xenos/xenos_settings.h b/src/gpu/xenos/xenos_settings.h
-index d8f88a2..632cdfc 100644
+index a07bc2c2..a21f2e52 100644
 --- a/src/gpu/xenos/xenos_settings.h
 +++ b/src/gpu/xenos/xenos_settings.h
-@@ -25,6 +25,10 @@ class XenosSettings : public SettingOwner {
+@@ -30,6 +30,10 @@ class XenosSettings : public SettingOwner {
    REX_SETTING(i32, present_safe_area_y, 90, "Vertical title safe area percent", Range{50, 100});
    REX_SETTING(bool, present_dither, false, "Dither when presenting to an 8 bit swap chain");
    REX_SETTING(bool, present_allow_overscan_cutoff, false, "Allow cutting off overscan");
 +  REX_SETTING(std::string, present_effect, "bilinear", "Guest output presentation effect",
-+              Allowed("bilinear", "fsr1"), kRestart);
++              Allowed("bilinear", "fsr1"), kRequiresRestart);
 +  REX_SETTING(f64, present_fsr1_sharpness_reduction, 0.2, "FSR1 RCAS sharpness reduction in stops",
-+              Range{0.0, 2.0}, kRestart);
++              Range{0.0, 2.0}, kRequiresRestart);
    REX_SETTING(std::string, readback_resolve, "none",
                "Controls CPU readback of render to texture resolve results",
                Allowed("none", "fast", "some", "full"));

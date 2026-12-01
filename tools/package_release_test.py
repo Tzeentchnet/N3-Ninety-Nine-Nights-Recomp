@@ -35,6 +35,18 @@ class PackageReleaseTests(unittest.TestCase):
             license_path.read_text(encoding="ascii"),
         )
 
+    def test_package_includes_gamepad_mappings_and_license(self):
+        mappings = package_release.PACKAGE_DOCUMENTS["gamecontrollerdb.txt"]
+        self.assertEqual(mappings, package_release.ROOT / "resources/gamecontrollerdb.txt")
+        self.assertIn(b"platform:Windows,", mappings.read_bytes())
+        license_path = package_release.PACKAGE_DOCUMENTS[
+            "licenses/SDL_GameControllerDB.txt"
+        ]
+        self.assertIn(
+            "Sam Lantinga",
+            license_path.read_text(encoding="utf-8"),
+        )
+
     def test_package_includes_fsr1_license(self):
         license_path = package_release.PACKAGE_DOCUMENTS[
             "licenses/AMD-FidelityFX-FSR1.txt"
@@ -49,19 +61,15 @@ class PackageReleaseTests(unittest.TestCase):
         )
 
     def test_package_records_patched_source_inputs(self):
-        self.assertEqual(
-            {dependency.name for dependency in package_release.SDK_SOURCE_DEPENDENCIES},
-            {"vulkan_headers", "vulkan_memory_allocator"},
-        )
         patches = sorted((package_release.ROOT / "tools/rexglue/patches").glob("*.patch"))
         self.assertEqual(
             [path.name for path in patches],
             [
-                "0001-pin-vulkan-dependencies.patch",
-                "0002-fix-renderer-synchronization.patch",
-                "0003-defer-settings-edits.patch",
-                "0004-repeat-capped-presents.patch",
-                "0005-restore-fsr1-presentation.patch",
+                "0001-fix-renderer-synchronization.patch",
+                "0002-defer-settings-edits.patch",
+                "0003-repeat-capped-presents.patch",
+                "0004-restore-fsr1-presentation.patch",
+                "0005-keep-vulkan-vsync-tear-free.patch",
             ],
         )
 

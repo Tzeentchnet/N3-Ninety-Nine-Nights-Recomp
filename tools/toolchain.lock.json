@@ -1,24 +1,12 @@
 {
   "sdk": {
-    "version": "0.11.0",
-    "commit": "a3e1d82678ca20d68d4837a8e9ee4652ff073745",
-    "release_tag": "v0.11.0",
-    "asset_name": "rexglue-sdk-0.11.0-win-amd64.zip",
+    "version": "0.12.0",
+    "commit": "80d48f47ea2e68a5edcc8aec8ba758d8de07fefe",
+    "release_tag": "v0.12.0",
+    "asset_name": "rexglue-sdk-0.12.0-win-amd64.zip",
     "source_url": "https://github.com/rexglue/rexglue-sdk.git",
-    "url": "https://github.com/rexglue/rexglue-sdk/releases/download/v0.11.0/rexglue-sdk-0.11.0-win-amd64.zip",
-    "sha256": "11ab67a3b8d7abaef501e77ea6c0e7dd588efe207540b46f7a302a03827a6611"
-  },
-  "sdk_source_dependencies": {
-    "vulkan_headers": {
-      "path": "thirdparty/Vulkan-Headers",
-      "url": "https://github.com/KhronosGroup/Vulkan-Headers.git",
-      "commit": "9fbc2a782ee3f8a4db64e7d991e23da75e893f44"
-    },
-    "vulkan_memory_allocator": {
-      "path": "thirdparty/VulkanMemoryAllocator",
-      "url": "https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator.git",
-      "commit": "0f1a757da579831283413295cc7f3b47eb521c77"
-    }
+    "url": "https://github.com/rexglue/rexglue-sdk/releases/download/v0.12.0/rexglue-sdk-0.12.0-win-amd64.zip",
+    "sha256": "5883139e3309ae0591e180cd3c1a1b54496ead24322994669afda795da02a87d"
   },
   "llvm": {
     "version": "20.1.8",
