@@ -24,8 +24,9 @@ N3 applies a small, tracked patch set under `tools/rexglue/patches/`: Vulkan
 presentation uses swapchain-image semaphores with an idle barrier during
 swapchain retirement; settings with an accepted-value list are validated and
 offered as a choice whatever their type; capped host presentation can repeat
-the latest game frame; and the earlier spatial FSR1 presentation path is
-adapted to the stable D3D12 and Vulkan presenters. The raw physical GPU view
+the latest game frame; the earlier spatial FSR1 presentation path is
+adapted to the stable D3D12 and Vulkan presenters; and Vulkan with VSync uses
+mailbox or FIFO presentation, never the tearing immediate mode. The raw physical GPU view
 fix, deferred numeric settings edits, and Vulkan-Headers/VMA source pinning
 that earlier N3 patches carried are part of ReXGlue v0.12.0 itself.
 

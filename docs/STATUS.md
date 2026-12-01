@@ -142,7 +142,8 @@ submodules at the same commits N3 used (`de7bcc04`). Those patches, and the
 lock's separate `sdk_source_dependencies` pin, were removed. Four patches
 remain: Vulkan presentation synchronization, accepted-value lists on non-string
 settings (used by the frame-rate and resolution settings), capped-present frame
-repetition, and the FSR1 restoration. The FSR1 patch and `n3_settings.h` now use
+repetition, and the FSR1 restoration. A fifth, added after the runtime checks
+below, keeps Vulkan VSync tear-free. The FSR1 patch and `n3_settings.h` now use
 0.12's renamed setting modes (`kRequiresRestart`, `SettingMode::kNormal`). The
 SDK, bootstrap, build, and codegen version checks read only the first line of
 `rexglue --version`, which now also prints the CLI's GPL-2.0-or-later notice.
@@ -163,14 +164,42 @@ that file and fails if none is written. Windowed 50-second runs with no input
 under D3D12 with FSR1 requested, and under Vulkan, reached the attract sequence
 and held the 30 FPS game clock (mean 33.3-33.4 ms per 2-second window, p99
 at most 42.5 ms outside one interval). Both showed one roughly 1-second interval at the same
-scene transition. No earlier frame-pacing trace exists to show whether that
-interval is new. Vulkan logged one skipped presentation for an asynchronous
+scene transition. Vulkan logged one skipped presentation for an asynchronous
 placeholder draw.
 
-Not yet validated on 0.12.0: visual FSR1 output, VSync on/off behavior after
-upstream's non-blocking VSync presentation change (`52b37d0c`), 40 FPS and
-uncapped presentation, settings-overlay interaction, gameplay, cutscenes beyond
-the attract sequence, and save/load.
+That interval is title behavior, not a regression. A 0.11 build of `main`
+showed the same 974 ms interval at the same point in two runs. Trace logging and
+a capture burst show the publisher logo fading to white, the developer logo
+texture loading instantly, and then about one second of an unchanging black
+screen. The title thread makes no kernel calls in that second, so it is a timed
+hold rather than a missed signal, before the developer logo fades in.
+
+Follow-up runtime checks on 0.12.0 (no input, attract sequence only):
+
+- FSR1 at a 1920x1080 window: frame bursts from bilinear and FSR1 runs were
+  paired by low-resolution similarity (best mean difference 0.26 levels). The
+  FSR1 frames had about four times the Laplacian variance of the matching
+  bilinear frames, with no visible ringing.
+- D3D12 at 40 FPS, uncapped, and with VSync off kept the 30 FPS game clock
+  without errors. Host present rates were not measured; the frame-pacing trace
+  covers title presents only.
+- `n3.display_resolution` had been ignored at startup whenever the profile held
+  a saved window size: `Setting::Set` writes at the title layer before launch,
+  below the config file, and the refusal was discarded. Startup now writes at
+  the display setting's own layer and logs any refusal; `display_size_test`
+  covers the precedence. This predates 0.12.
+- Upstream 0.12 makes Vulkan VSync use mailbox, then immediate. The AMD Radeon
+  integrated GPU here offers no mailbox mode, so VSync on presented immediately
+  and could tear. Patch `0005` uses FIFO instead; the same GPU now reports FIFO
+  with VSync on and immediate with it off. The NVIDIA GPU keeps mailbox and
+  immediate.
+- The SDL GameControllerDB at commit `e0e7f132` now ships beside `n3.exe` and
+  loads 579 mappings. The remaining SDL warning is for a Razer Tartarus Chroma
+  keypad, whose joystick interface is correctly left unmapped.
+
+Not yet validated on 0.12.0: host present rates, settings-overlay interaction,
+live Graphics-menu resolution changes, gameplay, cutscenes beyond the attract
+sequence, and save/load.
 
 ## One-click source setup
 
