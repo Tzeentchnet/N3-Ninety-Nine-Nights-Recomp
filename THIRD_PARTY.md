@@ -6,24 +6,28 @@ below retain their respective copyright notices and license terms.
 
 ReXGlue supplies the downloaded code generator and the source-built modular
 runtime, platform services, and Xenos drivers. It is derived in part from
-Xenia. N3 pins stable ReXGlue v0.11.0 at:
+Xenia. N3 pins stable ReXGlue v0.12.0 at:
 
-- https://github.com/rexglue/rexglue-sdk/tree/a3e1d82678ca20d68d4837a8e9ee4652ff073745
-- https://github.com/rexglue/rexglue-sdk/blob/a3e1d82678ca20d68d4837a8e9ee4652ff073745/LICENSE
+- https://github.com/rexglue/rexglue-sdk/tree/80d48f47ea2e68a5edcc8aec8ba758d8de07fefe
+- https://github.com/rexglue/rexglue-sdk/blob/80d48f47ea2e68a5edcc8aec8ba758d8de07fefe/LICENSE
 - https://github.com/xenia-project/xenia
 
 The project's disc extractor implements the XDVDFS structure documented by
 Xenia's disc image reader. ReXGlue's own dependency notices remain applicable to
 downloaded libraries and any future packaged binary distribution.
 
-N3 applies a small, tracked patch set under `tools/rexglue/patches/`: the raw
-physical GPU view remains writable instead of inheriting title-alias allocation
-or page-protection state; Vulkan presentation uses swapchain-image semaphores
-with an idle barrier during swapchain retirement; settings edits are deferred
-until commit; capped host presentation can repeat the latest game frame; and
-the earlier spatial FSR1 presentation path is adapted to the stable v0.11
-D3D12 and Vulkan presenters. The same patch set also backports ReXGlue's later
-source-pinning approach for Vulkan-Headers and Vulkan Memory Allocator.
+Since v0.12.0 the `rexglue` code-generator executable includes the GNU binutils
+PowerPC disassembler and is distributed under GPL-2.0-or-later. N3 uses that
+executable only as a build tool; it is not part of N3 runtime packages.
+
+N3 applies a small, tracked patch set under `tools/rexglue/patches/`: Vulkan
+presentation uses swapchain-image semaphores with an idle barrier during
+swapchain retirement; settings with an accepted-value list are validated and
+offered as a choice whatever their type; capped host presentation can repeat
+the latest game frame; and the earlier spatial FSR1 presentation path is
+adapted to the stable D3D12 and Vulkan presenters. The raw physical GPU view
+fix, deferred numeric settings edits, and Vulkan-Headers/VMA source pinning
+that earlier N3 patches carried are part of ReXGlue v0.12.0 itself.
 
 The six generated D3D12 and Vulkan FSR1 shader headers are preserved from
 ReXGlue commit `b025c4a8fdb2abb9f3779de9b340bd06c4c3c103`, the parent before
@@ -33,9 +37,9 @@ is in `LICENSES/AMD-FidelityFX-FSR1.txt` and is included in runtime and
 corresponding-source packages. No separate temporal FidelityFX runtime, modern
 FidelityFX SDK, NVIDIA Streamline/NGX component, or DLSS binary is included.
 
-Vulkan-Headers is pinned at
-`9fbc2a782ee3f8a4db64e7d991e23da75e893f44`; Vulkan Memory Allocator is
-pinned at `0f1a757da579831283413295cc7f3b47eb521c77`. Their upstream notices
+ReXGlue v0.12.0 pins Vulkan-Headers at
+`9fbc2a782ee3f8a4db64e7d991e23da75e893f44` and Vulkan Memory Allocator at
+`0f1a757da579831283413295cc7f3b47eb521c77` as submodules. Their upstream notices
 and licences are preserved in the corresponding-source archive and packaged
 license tree.
 

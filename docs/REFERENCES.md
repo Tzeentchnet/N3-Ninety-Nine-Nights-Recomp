@@ -34,8 +34,8 @@ is a possible future direction; N3 presently uses ReXGlue's Xenos GPU plugin.
 ## Current SDK
 
 [ReXGlue](https://github.com/rexglue/rexglue-sdk), pinned to commit
-`a3e1d82678ca20d68d4837a8e9ee4652ff073745`, is the stable
-[v0.11.0 release](https://github.com/rexglue/rexglue-sdk/releases/tag/v0.11.0).
+`80d48f47ea2e68a5edcc8aec8ba758d8de07fefe`, is the stable
+[v0.12.0 release](https://github.com/rexglue/rexglue-sdk/releases/tag/v0.12.0).
 It provides the analyser, C++ generator, modular runtime kernel, and
 GPU/audio/input integration. N3 uses the official release CLI for code
 generation and builds the matched runtime modules from that exact source.
@@ -58,8 +58,10 @@ small patches for:
 Development did provide a useful reproducibility improvement: pinning
 Vulkan-Headers and Vulkan Memory Allocator as sources rather than depending on
 whatever headers a machine Vulkan SDK happens to install. N3 backports that
-approach with the exact dependency commits recorded in
-`tools/toolchain.lock.json`.
+approach for v0.11. ReXGlue v0.12.0 adopted the same pins upstream as
+submodules (`de7bcc04`), and also fixed the raw physical view issue above
+(`5b8e119e`), so N3 no longer carries patches for either. The Vulkan
+presentation fix remains an N3 patch.
 
 ## Forza Horizon 1: ReImagined and ReIGlue
 

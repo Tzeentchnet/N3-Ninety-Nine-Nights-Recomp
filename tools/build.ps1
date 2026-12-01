@@ -15,8 +15,11 @@ $ctest = Join-Path $localTools "cmake/$cmakeDirectory/bin/ctest.exe"
 if (!(Test-Path $cmake)) { throw 'Run tools/bootstrap.ps1 first.' }
 $sdk = Join-Path $localTools 'rexglue-sdk/win-amd64/bin/rexglue.exe'
 if (!(Test-Path $sdk)) { throw 'Run tools/bootstrap.ps1 first.' }
-$sdkVersion = (& $sdk --version 2>&1 | Out-String).Trim()
-if ($LASTEXITCODE -ne 0 -or $sdkVersion -ne $lock.sdk.version) {
+# Since 0.12.0 the tool prints a license line after the version.
+$sdkVersionOutput = @(& $sdk --version 2>&1)
+$sdkVersionExit = $LASTEXITCODE
+$sdkVersion = if ($sdkVersionOutput.Count) { "$($sdkVersionOutput[0])".Trim() } else { '' }
+if ($sdkVersionExit -ne 0 -or $sdkVersion -ne $lock.sdk.version) {
     throw "Installed ReXGlue SDK is '$sdkVersion'; expected '$($lock.sdk.version)'. Run tools/bootstrap.ps1."
 }
 $pythonCommand = Get-Command $Python -CommandType Application -ErrorAction Stop |

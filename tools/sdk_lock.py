@@ -28,14 +28,6 @@ class SdkLock:
 
 
 @dataclass(frozen=True)
-class SdkSourceDependency:
-    name: str
-    path: str
-    url: str
-    commit: str
-
-
-@dataclass(frozen=True)
 class SetupToolLock:
     name: str
     version: str
@@ -104,60 +96,6 @@ def load_sdk_lock(path=LOCK_PATH):
     if parsed.scheme != "https" or parsed.hostname != "github.com" or path_parts != expected_path:
         raise ValueError("SDK URL does not match the pinned GitHub release asset")
     return lock
-
-
-def load_sdk_source_dependencies(path=LOCK_PATH):
-    document = load_toolchain_lock(path)
-    try:
-        records = document["sdk_source_dependencies"]
-    except KeyError as error:
-        raise ValueError("Toolchain lock has no SDK source dependencies") from error
-    if not isinstance(records, dict) or not records:
-        raise ValueError("SDK source dependencies must be a nonempty object")
-    dependencies = []
-    paths = set()
-    for name, record in records.items():
-        try:
-            dependency = SdkSourceDependency(
-                name=name,
-                path=record["path"],
-                url=record["url"],
-                commit=record["commit"],
-            )
-        except (KeyError, TypeError) as error:
-            raise ValueError(
-                f"SDK source dependency {name!r} is incomplete: {error}"
-            ) from error
-        if not re.fullmatch(r"[a-z][a-z0-9_]*", dependency.name):
-            raise ValueError(f"Invalid SDK source dependency name: {dependency.name!r}")
-        source_path = PurePosixPath(dependency.path)
-        if (
-            source_path.is_absolute()
-            or ".." in source_path.parts
-            or len(source_path.parts) < 2
-            or source_path.parts[0] != "thirdparty"
-        ):
-            raise ValueError(
-                f"SDK source dependency path must be below thirdparty: {dependency.path!r}"
-            )
-        if dependency.path in paths:
-            raise ValueError(f"Duplicate SDK source dependency path: {dependency.path}")
-        paths.add(dependency.path)
-        parsed = urlsplit(dependency.url)
-        if (
-            parsed.scheme != "https"
-            or parsed.hostname != "github.com"
-            or not parsed.path.endswith(".git")
-        ):
-            raise ValueError(
-                f"SDK source dependency URL must be a GitHub HTTPS repository: {dependency.url}"
-            )
-        if not re.fullmatch(r"[0-9a-f]{40}", dependency.commit):
-            raise ValueError(
-                f"SDK source dependency commit must be a full lowercase Git commit: {name}"
-            )
-        dependencies.append(dependency)
-    return tuple(dependencies)
 
 
 def load_setup_tool_locks(path=LOCK_PATH):

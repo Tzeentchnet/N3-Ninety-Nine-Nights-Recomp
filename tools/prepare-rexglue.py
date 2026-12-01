@@ -10,7 +10,7 @@ import stat
 import subprocess
 import sys
 
-from sdk_lock import load_sdk_lock, load_sdk_source_dependencies
+from sdk_lock import load_sdk_lock
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -101,35 +101,8 @@ def source_state(path):
             "ReXGlue submodules are missing or do not match the pinned commits:\n"
             + "\n".join(bad_submodules)
         )
-    dependencies = load_sdk_source_dependencies()
-    dependency_state = []
-    for dependency in dependencies:
-        dependency_path = path / Path(dependency.path)
-        if not dependency_path.is_dir():
-            raise RuntimeError(f"Missing SDK source dependency: {dependency.path}")
-        head = run_git(["rev-parse", "HEAD"], dependency_path).strip()
-        if head != dependency.commit:
-            raise RuntimeError(
-                f"{dependency.path} is at {head}, expected {dependency.commit}"
-            )
-        status = run_git(
-            ["status", "--porcelain", "--untracked-files=normal"], dependency_path
-        ).strip()
-        if status:
-            raise RuntimeError(f"SDK source dependency is modified: {dependency.path}")
-        dependency_state.append(
-            {
-                "name": dependency.name,
-                "path": dependency.path,
-                "url": dependency.url,
-                "commit": dependency.commit,
-            }
-        )
     status = run_git(["status", "--porcelain", "--untracked-files=normal"], path)
-    allowed_untracked = {
-        f"?? {MARKER_NAME}",
-        *(f"?? {dependency.path}/" for dependency in dependencies),
-    }
+    allowed_untracked = {f"?? {MARKER_NAME}"}
     unexpected = [
         line for line in status.splitlines() if line.startswith("?? ") and line not in allowed_untracked
     ]
@@ -142,7 +115,6 @@ def source_state(path):
     return {
         "sourceDiffSha256": hash_text(diff),
         "submoduleStatusSha256": hash_text(submodule_status),
-        "dependencies": dependency_state,
     }
 
 
@@ -182,19 +154,11 @@ def check_source(path=SOURCE):
 
 def prepare_source():
     sdk = load_sdk_lock()
-    dependencies = load_sdk_source_dependencies()
     remove_tool_directory(STAGING)
     print(f"Preparing ReXGlue {sdk.version} source at {sdk.commit}")
     try:
         clone_at_commit(sdk.source_url, sdk.commit, STAGING)
         run_git(["submodule", "update", "--init", "--recursive", "--jobs", "4"], STAGING)
-        for dependency in dependencies:
-            print(f"Preparing {dependency.name} at {dependency.commit}")
-            clone_at_commit(
-                dependency.url,
-                dependency.commit,
-                STAGING / Path(dependency.path),
-            )
         for patch in patch_files():
             print(f"Applying {patch.name}")
             run_git(

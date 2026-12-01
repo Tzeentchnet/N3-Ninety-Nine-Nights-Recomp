@@ -10,11 +10,10 @@ import tarfile
 import urllib.request
 import zipfile
 
-from sdk_lock import load_sdk_lock, load_sdk_source_dependencies
+from sdk_lock import load_sdk_lock
 
 ROOT = Path(__file__).resolve().parent.parent
 SDK = load_sdk_lock()
-SDK_SOURCE_DEPENDENCIES = load_sdk_source_dependencies()
 COMMIT = SDK.commit
 OUT = ROOT / "out" / "release"
 CACHE = ROOT / ".tools" / "source-archives"
@@ -83,10 +82,6 @@ def bundle_fingerprint(files):
     for value in vars(SDK).values():
         digest.update(value.encode())
         digest.update(b"\0")
-    for dependency in SDK_SOURCE_DEPENDENCIES:
-        for value in vars(dependency).values():
-            digest.update(value.encode())
-            digest.update(b"\0")
     for name in sorted(files):
         digest.update(name.encode())
         digest.update(b"\0")
@@ -127,9 +122,6 @@ def main():
         path = config[section]["path"]
         repo = config[section]["url"].removesuffix(".git").removeprefix("https://github.com/")
         jobs.append((path, repo, modules[path]))
-    for dependency in SDK_SOURCE_DEPENDENCIES:
-        repo = dependency.url.removesuffix(".git").removeprefix("https://github.com/")
-        jobs.append((dependency.path, repo, dependency.commit))
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         results = list(pool.map(lambda job: (job[0], *snapshot(job[1], job[2])), jobs))
     local_manifest = {
@@ -149,7 +141,7 @@ def main():
         add_file(archive, "n3-build-metadata/SHA256.json", json.dumps(local_manifest, indent=2).encode())
         readme = f"""Corresponding source for the modular ReXGlue SDK libraries.
 SDK version {SDK.version}; base commit {SDK.commit}; upstream sources preserved.
-Every SDK submodule and the pinned Vulkan headers and VMA sources are included.
+Every SDK submodule, including the Vulkan headers and VMA, is included.
 The released D3D12, Vulkan, null, UI, input, audio and filesystem modules are
 built from that stable source plus the N3 patches under
 n3-build-metadata/tools/rexglue/patches/. N3's lock and integration build files

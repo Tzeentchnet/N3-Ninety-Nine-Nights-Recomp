@@ -32,8 +32,10 @@ function Test-ReXGlueSdk([string]$Path) {
         return $false
     }
     try {
-        $version = (& $executable --version 2>&1 | Out-String).Trim()
+        # Since 0.12.0 the tool prints a license line after the version.
+        $output = @(& $executable --version 2>&1)
         $exitCode = $LASTEXITCODE
+        $version = if ($output.Count) { "$($output[0])".Trim() } else { '' }
     } catch {
         return $false
     }

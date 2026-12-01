@@ -8,12 +8,12 @@ gameplay interface; it does not by itself establish a faster or correct port.
 
 ## SDK and build baseline
 
-As verified against GitHub's release API on 19 November 2026, the project pins
-stable ReXGlue `v0.11.0`, full commit
-[`a3e1d82678ca20d68d4837a8e9ee4652ff073745`](https://github.com/rexglue/rexglue-sdk/tree/a3e1d82678ca20d68d4837a8e9ee4652ff073745).
+As verified against GitHub's release API on 30 November 2026, the project pins
+stable ReXGlue `v0.12.0`, full commit
+[`80d48f47ea2e68a5edcc8aec8ba758d8de07fefe`](https://github.com/rexglue/rexglue-sdk/tree/80d48f47ea2e68a5edcc8aec8ba758d8de07fefe).
 The official Windows archive supplies the matching code generator; the game
-build compiles the modular runtime from the exact stable source plus two
-narrowly scoped renderer fixes.
+build compiles the modular runtime from the exact stable source plus the small
+presentation and settings patches under `tools/rexglue/patches`.
 
 The lock file is the single source for SDK version, full commit, release tag,
 asset name, URL, and SHA-256. The current build process enforces it at each
@@ -23,16 +23,16 @@ boundary:
    reported version, and records the complete installed identity. A changed or
    inconsistent lock installs into a temporary directory before replacing the
    prior SDK.
-2. `tools/prepare-rexglue.py` checks out the locked source and all submodules,
-   adds the pinned Vulkan-Headers and Vulkan Memory Allocator trees, applies
-   `tools/rexglue/patches` in lexical order, and records hashes of the resulting
+2. `tools/prepare-rexglue.py` checks out the locked source and all submodules
+   (including upstream's pinned Vulkan-Headers and Vulkan Memory Allocator),
+   applies `tools/rexglue/patches` in lexical order, and records hashes of the resulting
    source state. Preparation is transactional and rejects stale or modified
    trees.
 3. `tools/codegen.ps1` refuses a stale CLI before reading the supported XEX.
    CMake independently compares the prepared source marker and SDK version with
    the lock before compiling the game.
 4. `tools/bundle-sdk-source.py --if-needed` fingerprints the complete SDK pin,
-   extra source dependencies, patches, and local integration files. Its
+   patches, and local integration files. Its
    commit-named corresponding-source archive contains every dependency and the
    exact patch/build recipe.
 5. `tools/build.ps1` verifies the prepared source, builds the D3D12, Vulkan,
@@ -65,7 +65,7 @@ projects without an applicable source license was copied.
 
 Fable demonstrates building matched runtime and GPU binaries from a source
 fork, while Forza/ReIGlue test an extensive source-built runtime and codegen
-stack. N3 now retains the official v0.11 code generator while building the
+stack. N3 now retains the official v0.12 code generator while building the
 matched stable runtime modules from source.
 Recent ReIGlue fixes for loaded-only RenderDoc attachment, fast keyboard taps,
 CPU/GPU readback ranges, and Xenon-accurate VMX floating-point operations are
@@ -110,7 +110,7 @@ construction as an engine interface.
 
 ## Vulkan migration
 
-The pinned [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk/tree/a3e1d82678ca20d68d4837a8e9ee4652ff073745)
+The pinned [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk/tree/80d48f47ea2e68a5edcc8aec8ba758d8de07fefe)
 builds both Windows D3D12 and Vulkan drivers. The launcher makes D3D12 the
 default and Vulkan an explicit opt-in so profiles and shader caches can remain
 isolated.

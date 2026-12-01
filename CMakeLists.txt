@@ -1,6 +1,6 @@
 # n3 - ReXGlue Recompiled Project
 #
-# SDK project integration is provided by ReXGlue 0.11 and newer.
+# SDK project integration is provided by ReXGlue 0.12 and newer.
 
 cmake_minimum_required(VERSION 3.25)
 project(n3 LANGUAGES CXX)
@@ -171,7 +171,7 @@ if(REXSDK_DIR)
     endif()
     add_subdirectory("${REXSDK_DIR}" rexglue-sdk)
 else()
-    find_package(rexglue 0.11.0 REQUIRED CONFIG)
+    find_package(rexglue 0.12.0 REQUIRED CONFIG)
 endif()
 rexglue_project(n3 OUTPUT_DIR generated/default)
 if(NOT "${REXGLUE_VERSION_STRING}" STREQUAL "${N3_EXPECTED_REXGLUE_VERSION}")

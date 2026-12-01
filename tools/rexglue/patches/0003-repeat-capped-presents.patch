@@ -1,5 +1,5 @@
 diff --git a/src/gpu/present_thread.cpp b/src/gpu/present_thread.cpp
-index f743ad5..140b488 100644
+index f743ad50..140b4887 100644
 --- a/src/gpu/present_thread.cpp
 +++ b/src/gpu/present_thread.cpp
 @@ -38,7 +38,9 @@ void SleepUntil(std::chrono::steady_clock::time_point deadline, const std::stop_
@@ -22,7 +22,7 @@ index f743ad5..140b488 100644
      if (limit > 0.0) {
        const auto period = std::chrono::duration_cast<std::chrono::steady_clock::duration>(
 diff --git a/tests/unit/gpu/graphics_system_test.cpp b/tests/unit/gpu/graphics_system_test.cpp
-index ef1e4d2..9ec7fcb 100644
+index 0202fbf7..e50a2f9d 100644
 --- a/tests/unit/gpu/graphics_system_test.cpp
 +++ b/tests/unit/gpu/graphics_system_test.cpp
 @@ -60,6 +60,7 @@ struct FakeData {
@@ -52,7 +52,7 @@ index ef1e4d2..9ec7fcb 100644
      g_fake.Log("wait");
      const bool fresh = g_fake.every_wait_is_new_frame.load();
      if (fresh) {
-@@ -300,6 +303,7 @@ REX_TEST_CASE("frame limit paces presents", "[gpu]") {
+@@ -301,6 +304,7 @@ REX_TEST_CASE("frame limit paces presents", "[gpu]") {
    GraphicsApp app("fake", false, "50");
    REQUIRE(app.StartApp());
    REQUIRE(WaitFor([] { return g_fake.presents.load() >= 1; }));

@@ -9,11 +9,10 @@ import subprocess
 import sys
 import zipfile
 
-from sdk_lock import load_sdk_lock, load_sdk_source_dependencies
+from sdk_lock import load_sdk_lock
 
 ROOT = Path(__file__).resolve().parent.parent
 SDK = load_sdk_lock()
-SDK_SOURCE_DEPENDENCIES = load_sdk_source_dependencies()
 PACKAGE_DOCUMENTS = {
     "LICENSE.txt": ROOT / "LICENSE",
     "README.txt": ROOT / "docs/releases/PACKAGE-README.txt",
@@ -171,14 +170,6 @@ No Microsoft development tools or debug runtimes are included.
             "commit": SDK.commit,
             "releaseTag": SDK.release_tag,
             "binaryArchiveSha256": SDK.sha256,
-            "sourceDependencies": {
-                dependency.name: {
-                    "path": dependency.path,
-                    "url": dependency.url,
-                    "commit": dependency.commit,
-                }
-                for dependency in SDK_SOURCE_DEPENDENCIES
-            },
             "patches": {
                 path.name: hashlib.sha256(path.read_bytes()).hexdigest()
                 for path in sorted((ROOT / "tools/rexglue/patches").glob("*.patch"))

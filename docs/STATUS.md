@@ -1,9 +1,10 @@
 # Development status
 
-Updated 19 November 2026. The opening mission, following cutscene, and writing a
+Updated 30 November 2026. The opening mission, following cutscene, and writing a
 save were exercised on the earlier runtime. Loading saved progress also
-succeeded on that tested opening route. The stable ReXGlue 0.11 migration has
-bounded renderer validation but has not yet repeated that complete gameplay
+succeeded on that tested opening route. The stable ReXGlue 0.11 migration and
+the subsequent 0.12.0 update have bounded build, regression, and short
+attract-sequence validation but have not yet repeated that complete gameplay
 route. Full-game coverage remains unvalidated.
 
 ## Current compatibility summary
@@ -123,6 +124,53 @@ their pinned revision manifest accompany the release. One full interactive ISO
 import completed with responsive progress and a verified output; importer and
 path logic also have native automated coverage. Other storage failures and
 cancellation timings remain bounded rather than exhaustively validated.
+
+## Stable ReXGlue 0.12.0
+
+Recorded 30 November 2026.
+
+The project is pinned to stable ReXGlue `v0.12.0`, commit
+`80d48f47ea2e68a5edcc8aec8ba758d8de07fefe`, with official Windows SDK archive
+SHA-256 `5883139e3309ae0591e180cd3c1a1b54496ead24322994669afda795da02a87d`.
+`tools\check-sdk.py` confirmed it as the latest published Windows release.
+
+Upstream 0.12.0 now carries three changes N3 previously patched: the raw
+physical GPU view stays writable across alias protection (`5b8e119e`, with its
+own unit tests); numeric settings-overlay edits apply when editing ends
+(`5ac3d9f1`); and Vulkan-Headers and Vulkan Memory Allocator are pinned as SDK
+submodules at the same commits N3 used (`de7bcc04`). Those patches, and the
+lock's separate `sdk_source_dependencies` pin, were removed. Four patches
+remain: Vulkan presentation synchronization, accepted-value lists on non-string
+settings (used by the frame-rate and resolution settings), capped-present frame
+repetition, and the FSR1 restoration. The FSR1 patch and `n3_settings.h` now use
+0.12's renamed setting modes (`kRequiresRestart`, `SettingMode::kNormal`). The
+SDK, bootstrap, build, and codegen version checks read only the first line of
+`rexglue --version`, which now also prints the CLI's GPL-2.0-or-later notice.
+
+Strict codegen accepted the unchanged manifest hints with no warnings. A
+function-by-function comparison of the regenerated translation against the
+0.11 output found the same 13,853 functions and one behavioral change: upstream's
+`dcbz` fix (`d8dbcd56`) makes `sub_82461748` clear the full 128-byte Xenon cache
+line instead of 32 bytes. The other differences only move an `extern`
+declaration.
+
+Validation: the RelWithDebInfo build passed all 54 native suites, including the
+callback FP policy and frame-rate policy tests. SDK-lock and packaging tests
+(17), launcher planning (136 checks), and setup planning (37 checks) passed. The
+45-second headless smoke test passed. Its fatal-log scan had been silently
+skipped because the runtime writes `<name>_NNN.log`; `tools\smoke.ps1` now finds
+that file and fails if none is written. Windowed 50-second runs with no input
+under D3D12 with FSR1 requested, and under Vulkan, reached the attract sequence
+and held the 30 FPS game clock (mean 33.3-33.4 ms per 2-second window, p99
+at most 42.5 ms outside one interval). Both showed one roughly 1-second interval at the same
+scene transition. No earlier frame-pacing trace exists to show whether that
+interval is new. Vulkan logged one skipped presentation for an asynchronous
+placeholder draw.
+
+Not yet validated on 0.12.0: visual FSR1 output, VSync on/off behavior after
+upstream's non-blocking VSync presentation change (`52b37d0c`), 40 FPS and
+uncapped presentation, settings-overlay interaction, gameplay, cutscenes beyond
+the attract sequence, and save/load.
 
 ## One-click source setup
 
