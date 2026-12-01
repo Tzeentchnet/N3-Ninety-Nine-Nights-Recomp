@@ -197,6 +197,13 @@ Follow-up runtime checks on 0.12.0 (no input, attract sequence only):
   loads 579 mappings. The remaining SDL warning is for a Razer Tartarus Chroma
   keypad, whose joystick interface is correctly left unmapped.
 
+- A top-level `N3 Settings.cmd` opens the native settings launcher through
+  `tools\launch.ps1 -Settings` and forwards extra arguments. A dry run resolved
+  the RelWithDebInfo `n3_launcher.exe` and the private game, user, and cache
+  paths. The user then reported that the game, launched from those settings
+  with FSR1 and a higher internal render resolution, ran normally. That is a
+  user report, not a measured image-quality or performance check.
+
 Not yet validated on 0.12.0: host present rates, settings-overlay interaction,
 live Graphics-menu resolution changes, gameplay, cutscenes beyond the attract
 sequence, and save/load.
